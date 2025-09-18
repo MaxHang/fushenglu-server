@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.fushenglu.game</groupId>
+        <artifactId>fushenglu-game-server</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>app</artifactId>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- SpringBoot 依赖配置 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <!-- 若要使用Undertow作为服务器，那就需要排除Tomcat的相关依赖，该模板默认使用Undertow -->
+                <exclusion>
+                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                    <groupId>org.springframework.boot</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Web 容器使用 Undertow 性能更强（若要使用Undertow，必须将上方的Tomcat排除掉，同时编写top.sharehome.springbootinittemplate.config.undertow.UndertowConfiguration） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-undertow</artifactId>
+        </dependency>
+        <!-- 引入完整的 Spring Boot WebSocket Starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <!-- 引入Web模块 -->
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>web</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+<!--        &lt;!&ndash; 引入所有Service实现模块 &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>com.fushenglu.game</groupId>-->
+<!--            <artifactId>user-account-service</artifactId>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>com.fushenglu.game</groupId>-->
+<!--            <artifactId>chat-service</artifactId>-->
+<!--        </dependency>-->
+    </dependencies>
+
+    <build>
+        <finalName>${project.artifactId}</finalName> <!-- 打包后文件名为 r-pan-server.jar -->
+        <plugins>
+            <!-- A. Maven 编译器插件 -->
+            <!-- 【修正点】移除版本号，继承父POM的 pluginManagement 配置。
+                 annotationProcessorPaths 会在父POM中统一配置，不需要在这里重复。-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <!-- 移除 <version> 标签 -->
+                <!-- 移除 <configuration>，特别是里面的 annotationProcessorPaths，因为这些都应该在父POM的 pluginManagement 中统一配置和管理。 -->
+            </plugin>
+
+            <!-- B. Maven JAR 打包插件 -->
+            <!-- 【修正点】移除版本号，继承父POM的 pluginManagement 配置。
+                 默认配置通常就已足够，除非有特殊 archive 需求，否则也可移除整个配置。-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <!-- 移除 <version> 标签 -->
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- C. Spring Boot Maven 插件 -->
+            <!-- 【修正点】移除版本号，继承父POM的 pluginManagement 配置。
+                 mainClass 是此模块特有的配置，必须保留。
+                 layout:ZIP 和 goals:repackage 都是默认行为，通常可以省略不写，使得配置更简洁。-->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <!-- 移除 <version> 标签 -->
+                <configuration>
+                    <mainClass>com.fushenglu.game.app.FushengluGameApplication</mainClass>
+                    <!-- layout 默认为 JAR (对应可执行JAR)，ZIP 对应分层 JAR。
+                         如果不需要分层JAR特性，可以移除 <layout> 标签。 -->
+                    <layout>ZIP</layout>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                        <!-- repackage 默认会在 package 阶段执行，也可以不显式声明 executions -->
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

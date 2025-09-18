@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.fushenglu.game</groupId>
+        <artifactId>fushenglu-game-server</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>web</artifactId>
+
+    <dependencies>
+        <!-- 引入Spring MVC相关的API，但不是完整的Starter和Web服务器 -->
+        <!-- provided scope 表示这个依赖在编译、测试阶段有效，但在运行时由容器提供 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 将 Web Starter 设置为 provided -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 将 WebSocket Starter 也设置为 provided -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 其他 Web 层特有但非 Spring Boot 核心的依赖，如 Hibernate Validator 等 -->
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <scope>provided</scope> <!-- 通常也是由启动器提供 -->
+        </dependency>
+
+        <!-- 依赖 common 模块 -->
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>common-model</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- 依赖各业务领域的 API 模块 -->
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-account-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-account-service</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- ... 其他 *-api 模块 -->
+    </dependencies>
+
+</project>
