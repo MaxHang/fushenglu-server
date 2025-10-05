@@ -12,23 +12,25 @@
     <artifactId>web</artifactId>
 
     <dependencies>
-        <!-- 引入Spring MVC相关的API，但不是完整的Starter和Web服务器 -->
         <!-- provided scope 表示这个依赖在编译、测试阶段有效，但在运行时由容器提供 -->
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-webmvc</artifactId>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-web</artifactId>
-            <scope>provided</scope>
-        </dependency>
         <!-- 将 Web Starter 设置为 provided -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-undertow</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
         <!-- 将 WebSocket Starter 也设置为 provided -->
@@ -44,17 +46,43 @@
             <scope>provided</scope> <!-- 通常也是由启动器提供 -->
         </dependency>
 
+        <!-- 工具类 -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+        </dependency>
+
+        <!-- Sa-Token 依赖配置（该初始化模板提供session+cookie和redis+token两种方式，此处依赖配置是redis+token，所以必须保证redis可用） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.sqids</groupId>
+            <artifactId>sqids</artifactId>
+        </dependency>
+
+        <!-- Knife4j 依赖配置 -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
         <!-- 依赖 common 模块 -->
         <dependency>
             <groupId>com.fushenglu.game</groupId>
-            <artifactId>common-model</artifactId>
-            <version>${project.version}</version>
+            <artifactId>common-web</artifactId>
         </dependency>
         <!-- 依赖各业务领域的 API 模块 -->
         <dependency>
             <groupId>com.fushenglu.game</groupId>
             <artifactId>user-account-api</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.fushenglu.game</groupId>

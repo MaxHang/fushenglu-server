@@ -12,39 +12,31 @@
     <artifactId>user-account-service</artifactId>
 
     <dependencies>
-        <!-- 依赖自己的 API 模块 (实现契约) -->
-        <dependency>
-            <groupId>com.fushenglu.game</groupId>
-            <artifactId>user-account-api</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <!-- 依赖自己的 Data 模块 (操作数据) -->
-<!--        <dependency>-->
-<!--            <groupId>com.fushenglu.game</groupId>-->
-<!--            <artifactId>user-account-data</artifactId>-->
-<!--            <version>${project.version}</version>-->
-<!--        </dependency>-->
-
-        <!-- 3. 依赖需要的 Common 模块 (使用工具) -->
-        <dependency>
-            <groupId>com.fushenglu.game</groupId>
-            <artifactId>commom-core</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.fushenglu.game</groupId>
-            <artifactId>common-exception</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <!-- 4. 依赖 Spring Boot Starter (获取 @Service, @Transactional 等) -->
+        <!-- 依赖 Spring Boot Starter (获取 @Service, @Transactional 等) -->
         <!-- 通常这个依赖已经由 app 模块传递，但显式声明可以更清晰 -->
         <!-- 如果为了模块纯净，也可以只依赖 spring-context, spring-tx 等 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
             <scope>provided</scope> <!-- 设为 provided，因为最终运行时由 app 模块提供 -->
+        </dependency>
+
+        <!-- 依赖自己的 API 模块 (实现契约) -->
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-account-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-account-manager</artifactId>
+        </dependency>
+
+
+        <!-- 依赖需要的 Common 模块 (使用工具) -->
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>common-core</artifactId>
         </dependency>
     </dependencies>
 
