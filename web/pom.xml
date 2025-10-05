@@ -79,6 +79,17 @@
             <groupId>com.fushenglu.game</groupId>
             <artifactId>common-web</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>component-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>system-common-core</artifactId>
+        </dependency>
+
         <!-- 依赖各业务领域的 API 模块 -->
         <dependency>
             <groupId>com.fushenglu.game</groupId>
@@ -86,8 +97,7 @@
         </dependency>
         <dependency>
             <groupId>com.fushenglu.game</groupId>
-            <artifactId>user-account-service</artifactId>
-            <version>${project.version}</version>
+            <artifactId>game-room-api</artifactId>
         </dependency>
         <!-- ... 其他 *-api 模块 -->
     </dependencies>

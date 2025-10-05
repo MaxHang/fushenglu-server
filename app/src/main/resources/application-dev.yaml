@@ -1,0 +1,87 @@
+app:
+  security:
+    sqids-alphabet: ${FSL_APP_SECURITY_SQIDS_ALPHABET:abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789}
+    sqids-min-length: ${FSL_APP_SECURITY_SQIDS_MIN_LENGTH:8}
+
+  # 雪花算法ID生成器配置
+  snowflake:
+    # 工作机器ID (0-31)，必须通过环境变量 APP_SNOWFLAKE_WORKER_ID 注入
+    worker-id: ${FSL_APP_SNOWFLAKE_WORKER_ID:0}
+    # 数据中心ID (0-31)，必须通过环境变量 APP_SNOWFLAKE_DATACENTER_ID 注入
+    datacenter-id: ${FSL_APP_SNOWFLAKE_DATACENTER_ID:0}
+
+spring:
+  threads:
+    virtual:
+      enabled: true # 使用虚拟线程来处理所有的Web请求（包括 HTTP 和 WebSocket）
+  # 数据库配置
+  datasource:
+    username: ${FSL_SPRING_DATASOURCE_USERNAME:root}
+    password: ${FSL_SPRING_DATASOURCE_PASSWORD:your_local_db_password}
+    # 推荐将URL拆分，更灵活且易于通过环境变量配置
+    url: jdbc:mysql://${FSL_SPRING_DATASOURCE_HOST:localhost}:${FSL_SPRING_DATASOURCE_PORT:3306}/${FSL_SPRING_DATASOURCE_DB:db_dev}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 60000
+  data:
+    redis:
+      host: ${FSL_SPRING_REDIS_HOST:localhost}
+      port: ${FSL_SPRING_REDIS_PORT:6379}
+      password: ${FSL_SPRING_REDIS_PASSWORD:} # 本地Redis通常无密码，默认值留空
+      # 连接超时时间
+      timeout: 10s
+      # redis连接池
+      lettuce:
+        pool:
+          # 最小空闲连接数
+          min-idle: 8
+          # 最大空闲连接数
+          max-idle: 25
+          # 最大活动连接数
+          max-active: 200
+          # 最大等待时间/ms（使用负值表示没有限制）
+          max-wait: -1ms
+
+sa-token:
+  # token 名称，所有客户端都将使用这个名字作为请求头的 key
+  token-name: Authorization
+  # ------ 核心配置：Token 读取规则 ------
+  # 只从 header 中读取 token
+  is-read-header: true
+  # 关闭从 cookie 中读取 token，这非常重要！
+  # 1. 避免浏览器自动携带旧cookie造成混乱。
+  # 2. 强制Web前端也像小程序一样手动管理token，统一行为。
+  is-read-cookie: false
+  # 关闭从请求体中读取 token，这通常不推荐，也不安全
+  is-read-body: false
+  # ------ 核心配置：Token 写入规则 ------
+  # 不自动在响应头里写入 token
+  is-write-header: false
+  # is-read-cookie为false时，此项自动失效，但显式写出来更清晰
+  is-lasting-cookie: false
+
+  # token 有效期（单位：秒） 默认30天，-1 代表永久有效
+  timeout: 25920000
+  # token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
+  active-timeout: -1
+  # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
+  is-share: false
+  # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: true
+
+logging:
+  level:
+    # 开发环境下，打印SQL语句
+    org:
+      springframework: info
+      hibernate: debug
+    # 控制台日志级别
+    com:
+      fushenglu: debug
+
+
+
