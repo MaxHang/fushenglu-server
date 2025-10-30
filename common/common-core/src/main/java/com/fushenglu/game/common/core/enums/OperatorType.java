@@ -16,19 +16,19 @@ import java.util.Objects;
 @AllArgsConstructor
 public enum OperatorType {
 
-    OTHER("其他操作", 0),
+    OTHER("其他操作", 1),
 
-    INSERT("新增操作", 1),
+    INSERT("新增操作", 2),
 
-    DELETE("删除操作", 2),
+    DELETE("删除操作", 3),
 
-    QUERY("查询操作", 3),
+    QUERY("查询操作", 4),
 
-    UPDATE("修改操作", 4),
+    UPDATE("修改操作", 5),
 
-    IMPORT("导入操作", 5),
+    IMPORT("导入操作", 6),
 
-    EXPORT("导出操作", 6);
+    EXPORT("导出操作", 7);
 
     private final String OperatorLabel;
 

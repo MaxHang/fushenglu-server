@@ -1,5 +1,6 @@
 package com.fushenglu.game.common.web.log.aop;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.fushenglu.game.common.core.base.Constants;
@@ -83,8 +84,10 @@ public class ControllerLogAop {
     /**
      * 用户ID解析器。
      * 同样实现为可插拔，允许在没有用户登录的场景下（例如公开接口）正常工作。
+     * @deprecated 建议使用 Sa-Token 提供的 StpUtil.getLoginId() 方法获取用户ID
      */
     @Autowired(required = false)
+    @Deprecated
     private UserIdResolver userIdResolver;
 
     /**
@@ -180,8 +183,7 @@ public class ControllerLogAop {
                     .ip(clientIp)
                     // 关键：调用IP解析器接口，如果注入成功则解析，否则为"未知"
                     .location(ip2RegionResolver != null ? ip2RegionResolver.resolve(clientIp) : "未知")
-                    // 关键：调用用户ID解析器接口，如果注入成功则解析，否则为-1L (或你定义的默认值)
-                    .userId(userIdResolver != null ? userIdResolver.getUserId() : Constants.NULL_ID);
+                    .userId(StpUtil.isLogin() ? StpUtil.getLoginIdAsLong() : Constants.NULL_ID);
 
             // 关键：调用生产级的参数序列化方法
             String params = serializeAndDesensitizeParams(joinPoint, request);

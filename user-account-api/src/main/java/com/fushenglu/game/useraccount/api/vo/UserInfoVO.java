@@ -36,7 +36,7 @@ public class UserInfoVO implements Serializable {
     private String signature;
 
     /**
-     * 性别 (0:未知, 1:男, 2:女)
+     * 性别 (1:未知, 2:男, 3:女)
      */
     private Integer gender;
 
@@ -61,7 +61,7 @@ public class UserInfoVO implements Serializable {
     private String phoneNumber;
 
     /**
-     * 账户状态 (0:正常, 1:禁用)
+     * 账户状态 (1:正常, 2:禁用)
      */
     private Integer status;
 

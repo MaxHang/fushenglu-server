@@ -1,25 +1,24 @@
 package com.fushenglu.game.log.service;
 
+import cn.hutool.core.date.DateUtil;
 import com.fushenglu.game.common.core.dto.OperationLogDTO;
+import com.fushenglu.game.common.core.util.SnowflakeIdGenerator;
 import com.fushenglu.game.log.api.LogService;
 import com.fushenglu.game.log.manager.entity.Log;
 import com.fushenglu.game.log.manager.persistence.LogPersistence;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
  * @author MaxHang
  */
 @Service
+@RequiredArgsConstructor
 @Slf4j
 public class LogServiceImpl implements LogService {
     private final LogPersistence logPersistence;
-
-    @Autowired
-    public LogServiceImpl(LogPersistence logPersistence) {
-        this.logPersistence = logPersistence;
-    }
+    private final SnowflakeIdGenerator idGenerator;
 
     @Override
     public void saveLog(OperationLogDTO logMessage) {
@@ -45,6 +44,7 @@ public class LogServiceImpl implements LogService {
         Log log = new Log();
 
         // 逐个字段进行映射
+        log.setId(idGenerator.nextId());
         log.setLogUri(dto.getUri());
         log.setLogDescription(dto.getDescription());
         log.setLogOperator(dto.getOperatorType());
@@ -61,8 +61,9 @@ public class LogServiceImpl implements LogService {
         log.setLogJson(jsonContent);
 
         log.setLogTime(dto.getExecutionTime());
+        log.setCreatedAt(DateUtil.date());
+        log.setUpdatedAt(DateUtil.date());
 
-        // createdAt, updatedAt, isDeleted 等字段通常由MyBatis Plus的自动填充功能处理，此处无需手动设置。
         return log;
     }
 }

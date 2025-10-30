@@ -200,5 +200,5 @@ import java.util.regex.Pattern;
     /**
      * 数据库不允许为NULL时，默认的ID
      */
-    Long NULL_ID = -1L;
+    Long NULL_ID = 0L;
 }
