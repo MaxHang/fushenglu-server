@@ -30,7 +30,7 @@ public class UserUpdateRequest implements Serializable {
     private String signature;
 
     @Schema(description = "性别 0-未知 1-男 2-女", example = "2", allowableValues = {"0", "1", "2"})
-    @Nullable
+    @Nullable   // 这里只是标明性别可以为空，实际验证EnumValue时，空返回的是true.
     @EnumValue(enumClass = UserGenderEnums.class, message = "性别值必须合法")
     private Integer gender;
 }

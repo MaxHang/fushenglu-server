@@ -25,7 +25,7 @@ public class LoginResponse implements Serializable {
     public Boolean isLogin;
 
     @Schema(description = "此 token 对应的 LoginId，未登录时为 null", example = "123456")
-    public Long loginId;
+    public String loginId;
 
     @Schema(description = "多账号体系下的账号类型", example = "USER")
     public String loginType;

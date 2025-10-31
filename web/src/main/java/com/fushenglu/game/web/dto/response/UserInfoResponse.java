@@ -18,7 +18,10 @@ public class UserInfoResponse implements Serializable {
     private static final long serialVersionUID = 8683462942928010842L;
 
     @Schema(description = "用户ID", example = "10001")
-    private Long id;
+    private String id;
+
+    @Schema(description = "用户名", example = "xyh001")
+    private String username;
 
     @Schema(description = "用户昵称", example = "游戏达人")
     private String nickname;

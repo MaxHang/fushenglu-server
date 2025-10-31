@@ -46,7 +46,8 @@ public class UserController {
      * 玩家注册
      */
     @Operation(summary = "玩家注册", description = "玩家注册接口，提供玩家注册功能，幂等实现")
-    @PostMapping("/register-player")
+    @PostMapping("")
+    @Loggable(description = "玩家注册", operatorType = OperatorType.INSERT)
     public R<Void> registerPlayer(@Valid @RequestBody UserRegisterRequest request) {
         userService.registerPlayer(userConverter.toApiDto(request));
         return R.ok("注册成功");
@@ -56,7 +57,8 @@ public class UserController {
      * 用户登录
      */
     @Operation(summary = "用户登录", description = "用户登录接口，提供用户登录功能")
-    @PostMapping("/login")
+    @PostMapping("/tokens")
+    @Loggable(description = "用户登录", operatorType = OperatorType.QUERY)
     public R<LoginResponse> login(@Valid @RequestBody UserLoginRequest request) {
         UserInfoVO userInfo = userService.login(userConverter.toApiDto(request));
         authHelper.login(userInfo);
@@ -66,9 +68,10 @@ public class UserController {
     /**
      * 获取用户信息
      */
-    @Operation(summary = "获取用户信息", description = "根据用户ID获取用户的基本信息")
+    @Operation(summary = "获取用户信息", description = "根据登录token获取用户的基本信息")
     @SaCheckLogin
-    @GetMapping("")
+    @GetMapping("/me")
+    @Loggable(description = "获取用户信息", operatorType = OperatorType.QUERY)
     public R<UserInfoResponse> getUserInfo() {
         UserInfoVO userInfo = userService.info(StpUtil.getLoginIdAsLong());
         UserInfoResponse response = userConverter.toInfoResponse(userInfo);
@@ -80,7 +83,8 @@ public class UserController {
      */
     @Operation(summary = "更新用户基本信息", description = "更新用户的基本信息，如昵称、头像、个性签名等")
     @SaCheckLogin
-    @PutMapping("")
+    @PutMapping("/me")
+    @Loggable(description = "更新用户基本信息", operatorType = OperatorType.UPDATE)
     public R<Void> updateUser(@Valid @RequestBody UserUpdateRequest request) {
         userService.update(userConverter.toApiDto(request, StpUtil.getLoginIdAsLong()));
         return R.ok("更新成功");
@@ -91,7 +95,7 @@ public class UserController {
      */
     @Operation(summary = "更新用户手机号", description = "更新用户的手机号信息")
     @SaCheckLogin
-    @PutMapping("/phone")
+    @PatchMapping("/me/phone")
     @Loggable(description = "用户更新用户手机号", operatorType = OperatorType.UPDATE)
     public R<Void> updatePhone(@Valid @RequestBody UserPhoneUpdateRequest request) {
         userService.updatePhone(userConverter.toApiDto(request, StpUtil.getLoginIdAsLong()));
@@ -103,7 +107,7 @@ public class UserController {
      */
     @Operation(summary = "更新用户VIP等级", description = "更新用户的VIP等级信息")
     @SaCheckRole(Constants.ROLE_ADMIN)
-    @PutMapping("/vip")
+    @PatchMapping("/me/vip")
     public R<Void> updateVipLevel(@Valid @RequestBody UserVipUpdateRequest request) {
         userService.updateVipLevel(userConverter.toApiDto(request));
         return R.ok("VIP等级更新成功");
@@ -116,7 +120,7 @@ public class UserController {
      */
     @Operation(summary = "GM注册", description = "gm注册接口，提供gm注册功能，幂等实现")
     @SaCheckRole(Constants.ROLE_ADMIN)
-    @PostMapping("/add-gm")
+    @PostMapping("/gms")
     @Loggable(description = "管理员添加gm", operatorType = OperatorType.INSERT)
     public R<Void> addGM(@Valid @RequestBody UserRegisterRequest request) {
         userService.registerGm(userConverter.toApiDto(request));

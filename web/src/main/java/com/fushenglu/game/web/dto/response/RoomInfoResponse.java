@@ -19,7 +19,7 @@ public class RoomInfoResponse implements Serializable {
     private static final long serialVersionUID = -1861403941940481086L;
 
     @Schema(description = "房间的唯一业务ID", example = "1234567890")
-    private Long roomId;
+    private String roomId;
 
     @Schema(description = "用于邀请玩家的6位短码", example = "A7B2C6")
     private String roomCode;
@@ -28,7 +28,7 @@ public class RoomInfoResponse implements Serializable {
     private String roomName;
 
     @Schema(description = "房主的用户ID", example = "1001")
-    private Long creatorId;
+    private String creatorId;
 
     @Schema(description = "房间当前状态", example = "WAITING", allowableValues = {"WAITING", "PLAYING", "ENDED"})
     private String status;

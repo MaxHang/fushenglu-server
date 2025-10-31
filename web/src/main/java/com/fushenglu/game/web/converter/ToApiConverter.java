@@ -2,8 +2,10 @@ package com.fushenglu.game.web.converter;
 
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import com.fushenglu.game.room.api.dto.WebSocketTicketDTO;
 import com.fushenglu.game.room.api.vo.RoomInfoVO;
 import com.fushenglu.game.web.dto.request.*;
+import com.fushenglu.game.web.dto.response.JoinRoomResponse;
 import com.fushenglu.game.web.dto.response.LoginResponse;
 import com.fushenglu.game.web.dto.response.RoomInfoResponse;
 import com.fushenglu.game.web.dto.response.UserInfoResponse;
@@ -50,24 +52,26 @@ public abstract class ToApiConverter {
     /**
      * VIP等级更新请求转换
      */
+    @Mapping(target = "id", source = "userId", qualifiedByName = "stringToLong")
     public abstract UserVipUpdateDTO toApiDto(UserVipUpdateRequest request);
 
     /**
      * 用户信息VO转换为响应DTO
      */
-//    @Mapping(target = "id", source = "id", qualifiedByName = "encodeId")
+    @Mapping(target = "id", source = "id", qualifiedByName = "longToString")
     public abstract UserInfoResponse toInfoResponse(UserInfoVO vo);
 
     /**
      * 将 SaTokenInfo 转换为 LoginResponse，并混淆 loginId
      */
-//    @Mapping(target = "loginId", source = "tokenInfo", qualifiedByName = "encodeLoginId")
-    @Mapping(target = "loginId", source = "loginId", qualifiedByName = "objectToLong")
+    @Mapping(target = "loginId", source = "loginId", qualifiedByName = "objectToString")
     public abstract LoginResponse toLoginResponse(SaTokenInfo tokenInfo);
 
-//    @Mapping(target = "roomId", source = "roomId", qualifiedByName = "encodeId")
-//    @Mapping(target = "creatorId", source = "creatorId", qualifiedByName = "encodeId")
+    @Mapping(target = "roomId", source = "roomId", qualifiedByName = "longToString")
+    @Mapping(target = "creatorId", source = "creatorId", qualifiedByName = "longToString")
     public abstract RoomInfoResponse toInfoResponse(RoomInfoVO vo);
+
+    public abstract JoinRoomResponse toJoinRoomResponse(WebSocketTicketDTO ticketDTO);
 
     // 命名映射方法：处理用户ID混淆
     @Named("encodeId")
@@ -85,18 +89,19 @@ public abstract class ToApiConverter {
         }
     }
 
-    @Named("objectToLong")
+    @Named("objectToString")
     // 声明Object到Long的转换方法
-    protected Long map(Object value) {
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof Number) {
-            return ((Number) value).longValue();
-        }
-        if (value instanceof String) {
-            return Long.parseLong((String) value);
-        }
-        throw new IllegalArgumentException("无法将类型 " + value.getClass() + " 转换为Long");
+    protected String map2String(Object value) {
+        return String.valueOf(value);
+    }
+
+    @Named("longToString")
+    protected String map2String(Long value) {
+        return String.valueOf(value);
+    }
+
+    @Named("stringToLong")
+    protected Long map2Long(String value) {
+        return Long.valueOf(value);
     }
 }
