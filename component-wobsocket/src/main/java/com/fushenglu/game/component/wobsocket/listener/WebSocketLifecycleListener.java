@@ -42,6 +42,7 @@ public class WebSocketLifecycleListener {
         // 将 session 属性设置移到这里
         event.getSession().getUserProperties().put("userId", userId);
         event.getSession().getUserProperties().put("roomId", roomId);
+        event.getSession().getUserProperties().put("lastActiveTime", System.currentTimeMillis());
 
         // 调用 SessionManager 执行会话注册和加入房间的 Redis 操作
         sessionManager.onOpen(event.getSession());

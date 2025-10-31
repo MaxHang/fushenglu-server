@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +51,7 @@ public class WebSocketSessionManager {
     /**
      * 在 WebSocket 连接建立时调用。
      * 此方法由 ChatRoomEndpoint 在 ticket 验证成功后调用。
+     *
      *
      * @param session 新建立的 WebSocket Session 对象，其用户属性中已包含 userId 和 roomId。
      */
@@ -254,6 +256,14 @@ public class WebSocketSessionManager {
                 log.debug("[WebSocketManager] closeSessionForUser - Session for user {} is not on this server instance.", userId);
             }
         });
+    }
+
+    /**
+     * <p>获取所有本地活跃的Session</p>
+     * @return Session Map 的一个不可变视图
+     */
+    public Map<String, Session> getLocalSessions() {
+        return Collections.unmodifiableMap(LOCAL_SESSIONS);
     }
 
 }

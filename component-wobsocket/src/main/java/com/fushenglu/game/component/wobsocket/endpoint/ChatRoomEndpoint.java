@@ -153,6 +153,7 @@ public class ChatRoomEndpoint {
 
     /**
      * 当从客户端接收到消息时被调用。
+     * <p>每次收到消息都应该先更新活跃时间戳</>
      *
      * @param message 客户端发送的消息内容
      * @param session 发送消息的 Session
@@ -162,6 +163,8 @@ public class ChatRoomEndpoint {
         // 从 session 属性中安全地获取已认证的用户和房间信息
         String userId = session.getUserProperties().get("userId").toString();
         String roomId = session.getUserProperties().get("roomId").toString();
+        // 更新 Session 的最后活跃时间
+        session.getUserProperties().put("lastActiveTime", System.currentTimeMillis());
 
         // 安全检查：如果 session 中没有用户信息，说明该连接未通过 onOpen 的认证，应拒绝处理
         if (userId == null || roomId == null) {
