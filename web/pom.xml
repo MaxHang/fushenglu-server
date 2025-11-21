@@ -99,6 +99,10 @@
             <groupId>com.fushenglu.game</groupId>
             <artifactId>game-room-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-character-api</artifactId>
+        </dependency>
         <!-- ... 其他 *-api 模块 -->
     </dependencies>
 

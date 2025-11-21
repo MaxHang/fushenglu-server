@@ -35,6 +35,9 @@
         <module>game-room-service</module>
         <module>game-room-manager</module>
         <module>system</module>
+        <module>user-character-api</module>
+        <module>user-character-service</module>
+        <module>user-character-manager</module>
     </modules>
 
     <properties>
@@ -42,8 +45,6 @@
         <java.version>21</java.version>
         <!-- 编码相关 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- SpringBoot相关 -->
-        <spring.boot.version>3.5.5</spring.boot.version>
         <!-- Netty相关 -->
         <netty.version>4.1.114.Final</netty.version>
         <!-- 数据驱动层相关 -->
@@ -509,6 +510,24 @@
             <dependency>
                 <groupId>com.fushenglu.game</groupId>
                 <artifactId>user-account-manager</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.fushenglu.game</groupId>
+                <artifactId>user-character-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.fushenglu.game</groupId>
+                <artifactId>user-character-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.fushenglu.game</groupId>
+                <artifactId>user-character-manager</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

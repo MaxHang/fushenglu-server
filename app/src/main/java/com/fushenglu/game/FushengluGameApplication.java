@@ -7,6 +7,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Component;
 
 import java.net.URL;
@@ -15,6 +16,7 @@ import java.net.URL;
 // basePackages 可以更精确地指定扫描路径，但通常默认即可
 @SpringBootApplication
 @EnableAsync
+@EnableScheduling
 @EnableConfigurationProperties(Knife4jProperties.class)     // 无法自动注入Knife4jProperties，这里显示注入
 @MapperScan("com.fushenglu.game.**.mapper")
 public class FushengluGameApplication {

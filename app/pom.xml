@@ -96,6 +96,11 @@
 
         <dependency>
             <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-character-service</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
             <artifactId>log-service</artifactId>
         </dependency>
 
@@ -107,55 +112,20 @@
     </dependencies>
 
     <build>
-        <finalName>${project.artifactId}</finalName> <!-- 打包后文件名为 r-pan-server.jar -->
+        <finalName>${project.artifactId}</finalName>
         <plugins>
-            <!-- A. Maven 编译器插件 -->
-            <!-- 【修正点】移除版本号，继承父POM的 pluginManagement 配置。
-                 annotationProcessorPaths 会在父POM中统一配置，不需要在这里重复。-->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <!-- 移除 <version> 标签 -->
-                <!-- 移除 <configuration>，特别是里面的 annotationProcessorPaths，因为这些都应该在父POM的 pluginManagement 中统一配置和管理。 -->
-            </plugin>
-
-            <!-- B. Maven JAR 打包插件 -->
-            <!-- 【修正点】移除版本号，继承父POM的 pluginManagement 配置。
-                 默认配置通常就已足够，除非有特殊 archive 需求，否则也可移除整个配置。-->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <!-- 移除 <version> 标签 -->
-                <configuration>
-                    <archive>
-                        <manifest>
-                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
-                        </manifest>
-                    </archive>
-                </configuration>
-            </plugin>
-
-            <!-- C. Spring Boot Maven 插件 -->
-            <!-- 【修正点】移除版本号，继承父POM的 pluginManagement 配置。
-                 mainClass 是此模块特有的配置，必须保留。
-                 layout:ZIP 和 goals:repackage 都是默认行为，通常可以省略不写，使得配置更简洁。-->
+            <!-- Spring Boot Maven 插件：打包为可执行JAR -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <!-- 移除 <version> 标签 -->
                 <configuration>
                     <mainClass>com.fushenglu.game.FushengluGameApplication</mainClass>
-                    <!-- layout 默认为 JAR (对应可执行JAR)，ZIP 对应分层 JAR。
-                         如果不需要分层JAR特性，可以移除 <layout> 标签。 -->
-                    <layout>ZIP</layout>
                 </configuration>
                 <executions>
                     <execution>
                         <goals>
                             <goal>repackage</goal>
                         </goals>
-                        <!-- repackage 默认会在 package 阶段执行，也可以不显式声明 executions -->
                     </execution>
                 </executions>
             </plugin>

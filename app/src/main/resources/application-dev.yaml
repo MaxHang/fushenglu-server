@@ -75,11 +75,6 @@ sa-token:
 
 logging:
   level:
-    # 开发环境下，打印SQL语句
-    org:
-      springframework: info
-      hibernate: debug
-    # 控制台日志级别
     com:
       fushenglu: debug
 
