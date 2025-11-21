@@ -7,7 +7,6 @@ import com.fushenglu.game.common.core.base.Constants;
 import com.fushenglu.game.common.core.dto.OperationLogDTO;
 import com.fushenglu.game.common.core.event.OperationLogEvent;
 import com.fushenglu.game.common.core.resolver.Ip2RegionResolver;
-import com.fushenglu.game.common.core.resolver.UserIdResolver;
 import com.fushenglu.game.common.web.log.annotation.Loggable;
 import com.fushenglu.game.common.web.util.RequestUtils;
 import jakarta.annotation.PostConstruct;
@@ -80,15 +79,6 @@ public class ControllerLogAop {
      */
     @Autowired(required = false)
     private Ip2RegionResolver ip2RegionResolver;
-
-    /**
-     * 用户ID解析器。
-     * 同样实现为可插拔，允许在没有用户登录的场景下（例如公开接口）正常工作。
-     * @deprecated 建议使用 Sa-Token 提供的 StpUtil.getLoginId() 方法获取用户ID
-     */
-    @Autowired(required = false)
-    @Deprecated
-    private UserIdResolver userIdResolver;
 
     /**
      * 系统默认需要脱敏的请求/响应字段

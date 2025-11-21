@@ -174,6 +174,11 @@ public enum ReturnCode {
     TOO_MANY_REQUESTS(13003, "用户请求次数太多"),
 
     /**
+     * 参数校验失败 13004
+     */
+    PARAMETER_VALIDATION_FAILED(13004, "参数校验失败"),
+
+    /**
      * 用户上传文件异常 14000
      */
     FILE_UPLOAD_EXCEPTION(14000, "用户上传文件异常"),

@@ -36,10 +36,6 @@ import java.util.Objects;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-//    @Value("${spring.servlet.multipart.max-file-size}")
-//    private String maxFileSize;
-
-    // todo 第一个todo中的异常均为系统自带异常，抛出的错误码被包含在HttpStatus接口中
 
     /**
      * 用户权限异常
@@ -51,7 +47,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotPermissionException.class)
     public R<Void> handleNotPermissionException(NotPermissionException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
-        log.error("请求地址'{}',权限码校验失败'{}'", requestUri, e.getMessage());
+        log.error("请求地址'{}',权限码校验失败'{}'", requestUri, e.getMessage(), e);
         return R.fail(HttpStatus.FORBIDDEN, "没有访问权限，请联系管理员授权");
     }
 
@@ -65,7 +61,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotRoleException.class)
     public R<Void> handleNotRoleException(NotRoleException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
-        log.error("请求地址'{}',角色权限校验失败'{}'", requestUri, e.getMessage());
+        log.error("请求地址'{}',角色权限校验失败'{}'", requestUri, e.getMessage(), e);
         return R.fail(HttpStatus.FORBIDDEN, "没有访问权限，请联系管理员授权");
     }
 
@@ -79,7 +75,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotLoginException.class)
     public R<Void> handleNotLoginException(NotLoginException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
-        log.error("请求地址'{}',认证失败'{}',无法访问系统资源", requestUri, e.getMessage());
+        log.error("请求地址'{}',认证失败'{}',无法访问系统资源", requestUri, e.getMessage(), e);
         return R.fail(HttpStatus.UNAUTHORIZED, "认证失败，无法访问系统资源");
     }
 
@@ -93,7 +89,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SameTokenInvalidException.class)
     public R<Void> handleSameTokenInvalidException(SameTokenInvalidException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
-        log.error("请求地址'{}',内网认证失败'{}',无法访问系统资源", requestUri, e.getMessage());
+        log.error("请求地址'{}',内网认证失败'{}',无法访问系统资源", requestUri, e.getMessage(), e);
         return R.fail(HttpStatus.UNAUTHORIZED, "认证失败，无法访问系统资源");
     }
 
@@ -107,7 +103,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public R<Void> handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
-        log.error("请求地址'{}',不支持'{}'请求", requestUri, e.getMethod());
+        log.error("请求地址'{}',不支持'{}'请求", requestUri, e.getMethod(), e);
         return R.fail(HttpStatus.BAD_METHOD, e.getMessage());
     }
 
@@ -137,6 +133,20 @@ public class GlobalExceptionHandler {
         String requestUri = request.getRequestURI();
         log.error("请求参数类型不匹配'{}',发生系统异常.", requestUri, e);
         return R.fail(HttpStatus.BAD_REQUEST, String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), Objects.isNull(e.getRequiredType()) ? "None" : e.getRequiredType().getName(), e.getValue()));
+    }
+
+    /**
+     * 数字格式异常（如 ID 参数格式错误）
+     *
+     * @param e       异常
+     * @param request 请求
+     * @return 返回结果
+     */
+    @ExceptionHandler(NumberFormatException.class)
+    public R<Void> handleNumberFormatException(NumberFormatException e, HttpServletRequest request) {
+        String requestUri = request.getRequestURI();
+        log.error("请求地址'{}',数字格式错误:'{}'", requestUri, e.getMessage(), e);
+        return R.fail(HttpStatus.BAD_REQUEST, "参数格式错误，请检查 ID 参数是否为有效的数字");
     }
 
     /**
@@ -216,7 +226,7 @@ public class GlobalExceptionHandler {
     public R<Void> handleBindException(BindException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
         log.error("自定义验证失败'{}',发生系统异常.", requestUri, e);
-        String message = e.getAllErrors().get(0).getDefaultMessage();
+        String message = e.getAllErrors().getFirst().getDefaultMessage();
         return R.fail(HttpStatus.BAD_REQUEST, message);
     }
 
@@ -235,19 +245,9 @@ public class GlobalExceptionHandler {
             log.error("未找到路径或资源'{}',发生系统异常.", requestUri, e);
             return R.fail(HttpStatus.NOT_FOUND, "未找到路径或资源");
         }
-        log.error("请求地址'{}',发生未知异常.", requestUri, e);
+        log.error("请求地址'{}',发生未知异常:{}", requestUri, e.getMessage(), e);
         return R.fail(HttpStatus.ERROR, e.getMessage());
     }
-
-//    /**
-//     * 拦截上传文件体积过大异常
-//     */
-//    @ExceptionHandler(MaxUploadSizeExceededException.class)
-//    public R<Void> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e, HttpServletRequest request) {
-//        String requestUri = request.getRequestURI();
-//        log.error("上传文件体积过大'{}',发生系统异常.", requestUri, e);
-//        return R.fail(HttpStatus.BAD_REQUEST, "上传文件不超过" + maxFileSize);
-//    }
 
     /**
      * 拦截未知的运行时异常
@@ -259,7 +259,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         String requestUri = request.getRequestURI();
-        log.error("请求地址'{}',发生未知异常.", requestUri, e);
+        log.error("请求地址'{}',发生未知异常:{}", requestUri, e.getMessage(), e);
         return R.fail(HttpStatus.ERROR, e.getMessage());
     }
 
@@ -287,53 +287,11 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(CustomizeReturnException.class)
     public R<String> handleCustomizeReturnException(CustomizeReturnException e) {
-        log.error(e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg(), e.getMessage());
+        log.error(e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg(), e.getMessage(), e);
         int code = e.getReturnCode().getCode();
         String msg = e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg();
         return R.fail(code, msg);
     }
-
-//    /**
-//     * 自定义文件异常
-//     *
-//     * @param e 异常
-//     * @return 返回结果
-//     */
-//    @ExceptionHandler(CustomizeFileException.class)
-//    public R<String> handleCustomizeFileException(CustomizeFileException e) {
-//        log.error(e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg(), e);
-//        int code = e.getReturnCode().getCode();
-//        String msg = e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg();
-//        return R.fail(code, msg);
-//    }
-
-//    /**
-//     * 自定义锁异常
-//     *
-//     * @param e 异常
-//     * @return 返回结果
-//     */
-//    @ExceptionHandler(CustomizeRedissonException.class)
-//    public R<String> handleCustomizeLockException(CustomizeRedissonException e) {
-//        log.error(e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg(), e);
-//        int code = e.getReturnCode().getCode();
-//        String msg = e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg();
-//        return R.fail(code, msg);
-//    }
-
-//    /**
-//     * 自定义邮件异常
-//     *
-//     * @param e 异常
-//     * @return 返回结果
-//     */
-//    @ExceptionHandler(CustomizeMailException.class)
-//    public R<String> handleCustomizeMailException(CustomizeMailException e) {
-//        log.error(e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg(), e);
-//        int code = e.getReturnCode().getCode();
-//        String msg = e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg();
-//        return R.fail(code, msg);
-//    }
 
     /**
      * 自定义文档异常
@@ -363,17 +321,4 @@ public class GlobalExceptionHandler {
         return R.fail(code, msg);
     }
 
-//    /**
-//     * 自定义AI异常
-//     *
-//     * @param e 异常
-//     * @return 返回结果
-//     */
-//    @ExceptionHandler(CustomizeAiException.class)
-//    public R<String> handleCustomizeAiException(CustomizeAiException e) {
-//        log.error(e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg(), e);
-//        int code = e.getReturnCode().getCode();
-//        String msg = e.getMsg() == null ? e.getReturnCode().getMsg() : e.getMsg();
-//        return R.fail(code, msg);
-//    }
 }
