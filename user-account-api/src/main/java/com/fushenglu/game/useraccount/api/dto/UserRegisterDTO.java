@@ -30,7 +30,7 @@ public class UserRegisterDTO implements Serializable {
     private String checkPassword;
 
     /**
-     * 邮箱
+     * 角色
      */
     private Integer role;
 }

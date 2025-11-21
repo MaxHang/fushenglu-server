@@ -32,12 +32,12 @@
             <artifactId>user-account-manager</artifactId>
         </dependency>
 
-
         <!-- 依赖需要的 Common 模块 (使用工具) -->
         <dependency>
             <groupId>com.fushenglu.game</groupId>
             <artifactId>common-core</artifactId>
         </dependency>
+
     </dependencies>
 
 </project>
