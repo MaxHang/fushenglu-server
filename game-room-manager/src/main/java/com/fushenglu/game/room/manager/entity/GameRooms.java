@@ -21,7 +21,7 @@ public class GameRooms {
     private Long id;
 
     /**
-     * 房间唯一代码
+     * 房间唯一代码 (应用生成)
      */
     private String roomCode;
 
@@ -31,9 +31,9 @@ public class GameRooms {
     private String roomName;
 
     /**
-     * 剧本ID
+     * 模组ID
      */
-    private Long scriptId;
+    private Long modId;
 
     /**
      * 房主的用户ID

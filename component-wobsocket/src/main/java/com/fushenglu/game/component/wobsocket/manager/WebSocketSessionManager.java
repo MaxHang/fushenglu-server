@@ -149,6 +149,13 @@ public class WebSocketSessionManager {
 
     /**
      * 将一个用户加入到指定的房间 (由 ChatRoomEndpoint 调用)。
+     * 
+     * <p><b>职责分离说明：</b></p>
+     * <ul>
+     *   <li>GAME_ROOM_PLAYERS - 由 RoomService 管理，表示房间成员关系（业务层）</li>
+     *   <li>GAME_ROOM_ONLINE_PLAYERS - 由本类管理，表示当前在线用户（连接层）</li>
+     * </ul>
+     * <p>WebSocket 断开时只清理在线状态，不影响业务层的成员关系，从而支持断线重连。</p>
      *
      * @param roomId 要加入的房间 ID
      * @param userId 要加入的用户 ID
@@ -156,9 +163,9 @@ public class WebSocketSessionManager {
     public void joinRoom(String roomId, String userId) {
         log.debug("[WebSocketManager] joinRoom - UserId: {} joining RoomId: {}", userId, roomId);
 
-        // 步骤 1: 将 UserId 添加到 Redis 中代表房间成员的 Set 中
-        String roomPlayersKey = RedisKeyEnum.GAME_ROOM_PLAYERS.format(roomId);
-        redisCache.sAdd(roomPlayersKey, String.valueOf(userId));
+        // ✅ 只操作在线玩家集合（连接层的职责）
+        String roomOnlinePlayersKey = RedisKeyEnum.GAME_ROOM_ONLINE_PLAYERS.format(roomId);
+        redisCache.sAdd(roomOnlinePlayersKey, String.valueOf(userId));
 
         // 步骤 2: 更新该用户 Session 的信息，添加 roomId 字段
         String userSessionKey = RedisKeyEnum.WS_USER_SESSION_ID.format(userId);
@@ -167,37 +174,49 @@ public class WebSocketSessionManager {
             String sessionInfoKey = RedisKeyEnum.WS_SESSION_INFO.format(sessionId);
             redisCache.hSet(sessionInfoKey, "roomId", roomId);
         });
+        
+        log.info("[WebSocketManager] User {} is now ONLINE in room {}", userId, roomId);
     }
 
     /**
-     * 将一个用户从指定的房间移除。
+     * 将一个用户从指定的房间移除（仅移除在线状态）。
+     * 
+     * <p><b>注意：</b>此方法只清理在线状态，不清理业务层的成员关系。
+     * 这样设计是为了支持断线重连 - 用户断网后仍保留在房间成员列表中。</p>
      *
      * @param roomId 房间 ID
      * @param userId 用户 ID
      */
     public void leaveRoom(String roomId, String userId) {
-        log.debug("[WebSocketManager] leaveRoom - UserId: {} leaving RoomId: {}", userId, roomId);
-        String roomPlayersKey = RedisKeyEnum.GAME_ROOM_PLAYERS.format(roomId);
-        redisCache.sRem(roomPlayersKey, String.valueOf(userId));
+        log.debug("[WebSocketManager] leaveRoom - UserId: {} going offline in RoomId: {}", userId, roomId);
+        
+        // ✅ 只操作在线玩家集合（连接层的职责）
+        String roomOnlinePlayersKey = RedisKeyEnum.GAME_ROOM_ONLINE_PLAYERS.format(roomId);
+        redisCache.sRem(roomOnlinePlayersKey, String.valueOf(userId));
+        
+        log.info("[WebSocketManager] User {} is now OFFLINE in room {} (can reconnect)", userId, roomId);
     }
 
     /**
      * 向指定房间的所有在线成员广播消息。
+     * 
+     * <p><b>注意：</b>只向在线用户发送消息，离线用户不会收到。</p>
      *
      * @param roomId  目标房间 ID
      * @param message 要发送的消息文本 (通常是 JSON 字符串)
      */
     public void broadcastToRoom(String roomId, String message) {
-        String roomPlayersKey = RedisKeyEnum.GAME_ROOM_PLAYERS.format(roomId);
-        Set<String> userIds = redisCache.sMembers(roomPlayersKey, String.class);
+        // ✅ 使用在线玩家集合
+        String roomOnlinePlayersKey = RedisKeyEnum.GAME_ROOM_ONLINE_PLAYERS.format(roomId);
+        Set<String> onlineUserIds = redisCache.sMembers(roomOnlinePlayersKey, String.class);
 
-        if (userIds.isEmpty()) {
-            log.debug("[WebSocketManager] broadcastToRoom - No users in RoomId: {}. Skipping broadcast.", roomId);
+        if (onlineUserIds.isEmpty()) {
+            log.debug("[WebSocketManager] broadcastToRoom - No online users in RoomId: {}. Skipping broadcast.", roomId);
             return;
         }
 
-        log.debug("[WebSocketManager] broadcastToRoom - Broadcasting to {} users in RoomId: {}.", userIds.size(), roomId);
-        for (String userId : userIds) {
+        log.debug("[WebSocketManager] broadcastToRoom - Broadcasting to {} online users in RoomId: {}.", onlineUserIds.size(), roomId);
+        for (String userId : onlineUserIds) {
             sendMessageToUser(userId, message);
         }
     }
@@ -217,7 +236,8 @@ public class WebSocketSessionManager {
 
             // 步骤 3: 关键检查！只对存在于本服务器实例上的、且处于打开状态的 Session 发送消息
             if (session != null && session.isOpen()) {
-                log.debug("[WebSocketManager] sendMessageToUser - Sending message to UserId: {} via SessionId: {} (local)", userId, sessionId);
+                log.info("[WebSocketManager] sendMessageToUser - Sending message to UserId: {} via SessionId: {} (local)", userId, sessionId);
+                log.info("[WebSocketManager] sendMessage: {}", message);
                 try {
                     session.getBasicRemote().sendText(message);
                 } catch (IOException e) {
@@ -264,6 +284,46 @@ public class WebSocketSessionManager {
      */
     public Map<String, Session> getLocalSessions() {
         return Collections.unmodifiableMap(LOCAL_SESSIONS);
+    }
+
+    /**
+     * 获取房间内当前在线的玩家列表
+     * 
+     * @param roomId 房间ID
+     * @return 在线玩家的用户ID集合
+     */
+    public Set<String> getOnlinePlayers(String roomId) {
+        String roomOnlinePlayersKey = RedisKeyEnum.GAME_ROOM_ONLINE_PLAYERS.format(roomId);
+        return redisCache.sMembers(roomOnlinePlayersKey, String.class);
+    }
+
+    /**
+     * 获取房间内当前离线的玩家列表（在房间中但未连接）
+     * 
+     * @param roomId 房间ID
+     * @return 离线玩家的用户ID集合
+     */
+    public Set<String> getOfflinePlayers(String roomId) {
+        String roomPlayersKey = RedisKeyEnum.GAME_ROOM_PLAYERS.format(roomId);
+        String roomOnlinePlayersKey = RedisKeyEnum.GAME_ROOM_ONLINE_PLAYERS.format(roomId);
+        
+        Set<String> allPlayers = redisCache.sMembers(roomPlayersKey, String.class);
+        Set<String> onlinePlayers = redisCache.sMembers(roomOnlinePlayersKey, String.class);
+        
+        allPlayers.removeAll(onlinePlayers);
+        return allPlayers;
+    }
+    
+    /**
+     * 检查用户是否在房间中在线
+     * 
+     * @param roomId 房间ID
+     * @param userId 用户ID
+     * @return true 如果用户在线
+     */
+    public boolean isUserOnline(String roomId, String userId) {
+        String roomOnlinePlayersKey = RedisKeyEnum.GAME_ROOM_ONLINE_PLAYERS.format(roomId);
+        return redisCache.sIsMember(roomOnlinePlayersKey, String.valueOf(userId));
     }
 
 }

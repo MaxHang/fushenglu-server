@@ -1,6 +1,7 @@
 package com.fushenglu.game.component.wobsocket.listener;
 
 import com.fushenglu.game.component.wobsocket.manager.WebSocketSessionManager;
+import com.fushenglu.game.system.common.core.constant.WsConstants;
 import com.fushenglu.game.system.common.core.event.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,10 +40,11 @@ public class WebSocketLifecycleListener {
         String roomId = event.getRoomId();
         log.debug("[WS-Lifecycle] Handling WebSocketConnectedEvent for UserId: {}", userId);
 
-        // 将 session 属性设置移到这里
-        event.getSession().getUserProperties().put("userId", userId);
-        event.getSession().getUserProperties().put("roomId", roomId);
-        event.getSession().getUserProperties().put("lastActiveTime", System.currentTimeMillis());
+        // 将 session 属性设置移到这里，使用统一的 WsConstants 键名
+        event.getSession().getUserProperties().put(WsConstants.ATTR_USER_ID, userId);
+        event.getSession().getUserProperties().put(WsConstants.ATTR_ROOM_ID, roomId);
+        event.getSession().getUserProperties().put(WsConstants.ATTR_CHARACTER_ID, event.getCharacterId());
+        event.getSession().getUserProperties().put(WsConstants.ATTR_LAST_ACTIVE_TIME, System.currentTimeMillis());
 
         // 调用 SessionManager 执行会话注册和加入房间的 Redis 操作
         sessionManager.onOpen(event.getSession());
@@ -52,7 +54,7 @@ public class WebSocketLifecycleListener {
 
         log.debug("[WS-Lifecycle] UserId: {} has been added to RoomId: {}'s player set in Redis.", userId, roomId);
 
-        // (可选) 发布更高层次的业务事件，通知业务层用户已加入
+        // 发布更高层次的业务事件，通知业务层用户已加入
         UserJoinedRoomEvent joinEvent = new UserJoinedRoomEvent(roomId, userId);
         eventPublisher.publishEvent(joinEvent);
     }

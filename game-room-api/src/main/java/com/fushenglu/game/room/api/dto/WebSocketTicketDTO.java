@@ -12,4 +12,5 @@ public class WebSocketTicketDTO {
     private String ticket; // 一次性令牌
     private Long roomId;
     private Long userId;
+    private Long characterId;
 }

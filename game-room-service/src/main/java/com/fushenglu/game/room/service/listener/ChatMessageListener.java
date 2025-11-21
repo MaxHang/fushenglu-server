@@ -4,6 +4,9 @@ import com.alibaba.fastjson2.JSON;
 import com.fushenglu.game.component.redis.cache.RedisCache;
 import com.fushenglu.game.room.api.MessageQueueService;
 import com.fushenglu.game.room.manager.persistence.ChatMessagePersistence;
+import com.fushenglu.game.system.common.core.constant.Constants;
+import com.fushenglu.game.system.common.core.constant.RoomRedisConstants;
+import com.fushenglu.game.system.common.core.constant.WsConstants;
 import com.fushenglu.game.system.common.core.dto.ChatMessageDTO;
 import com.fushenglu.game.system.common.core.enums.RedisKeyEnum;
 import com.fushenglu.game.system.common.core.event.ChatMessageReceivedEvent;
@@ -14,9 +17,9 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * 聊天消息事件监听器
@@ -40,52 +43,60 @@ import java.util.Objects;
 @Component
 @RequiredArgsConstructor
 public class ChatMessageListener {
-    private final ChatMessagePersistence persistenceService;
     private final MessageQueueService messageQueueService;
-    private final ApplicationEventPublisher eventPublisher;
     private final RedisCache redisCache;
 
     /**
      * 处理从 WebSocket 层接收到的聊天消息。
+     * 客户端发送的消息已经是完整的 ChatMsg JSON，服务器只需要转发。
      *
      * @param event 消息接收事件实例
      */
     @Async // 关键：将整个业务处理流程异步化，快速释放 WebSocket 的IO线程
     @EventListener
     public void handleChatMessageReceived(ChatMessageReceivedEvent event) {
-        log.debug("[GameService] Handling ChatMessageReceivedEvent. RoomId: {}, Sender: {}",
-                event.getChatMessageDTO().getRoomId(), event.getChatMessageDTO().getSenderUserId());
+        log.debug("[GameService] Handling ChatMessageReceivedEvent. RoomId: {}, Sender: {}, isPrivate: {}",
+                event.getRoomId(), event.getSenderUserId(), event.isPrivate());
 
-        ChatMessageDTO dto = event.getChatMessageDTO();
+        String roomId = event.getRoomId();
+        String senderUserId = event.getSenderUserId();
+        String messageJson = event.getMessageJson(); // ChatMsg 序列化的 JSON 字符串
+        boolean isPrivate = event.isPrivate();
+        String receiverUserId = event.getReceiverUserId();
 
-        // 步骤 1: 【实时响应】立即将消息封装并发布广播事件，确保最低延迟
-        // 【关键改造】根据 receiverUserId 决定是广播还是私聊
-        String messagePayload = JSON.toJSONString(dto);
-
-        if (Objects.equals(dto.getReceiverUserId(), "0")) {
-            // == 公屏消息，发布到广播频道 ==
-            String channel = RedisKeyEnum.PUBSUB_BROADCAST_CHANNEL.getKeyTemplate();
-            String payload = JSON.toJSONString(Map.of("roomId", dto.getRoomId(), "message", messagePayload));
-            log.debug("[GameService] Publishing BROADCAST message to Redis Channel: {}", channel);
-            redisCache.publish(channel, payload);
-        } else {
-            // == 私聊消息，发布到私聊频道 ==
+        // 步骤 1: 【实时响应】直接转发消息到 Redis Pub/Sub
+        if (isPrivate) {
+            // 私聊消息：发布到私聊频道
             String channel = RedisKeyEnum.PUBSUB_DIRECT_MESSAGE_CHANNEL.getKeyTemplate();
-            // 私聊消息也需要广播给发送者自己，以便在自己的聊天窗口中显示
-            List<String> targetUserIds = List.of(dto.getSenderUserId(), dto.getReceiverUserId());
-            String payload = JSON.toJSONString(Map.of("userIds", targetUserIds, "message", messagePayload));
-            log.debug("[GameService] Publishing DIRECT message to Redis Channel: {}", channel);
-            redisCache.publish(channel, payload);
+            // 私聊消息需要发送给发送者和接收者两个人
+            List<String> targetUserIds = List.of(senderUserId, receiverUserId);
+            Map<String, Object> payload = Map.of(
+                    RoomRedisConstants.FIELD_USER_LIST, targetUserIds,
+                    RoomRedisConstants.FIELD_MESSAGE, messageJson // 直接使用客户端发来的 ChatMsg JSON
+            );
+
+            log.debug("[GameService] Publishing PRIVATE message to Redis Channel: {}, targets: {}", channel, targetUserIds);
+            redisCache.publish(channel, JSON.toJSONString(payload));
+        } else {
+            // 公屏消息：发布到广播频道
+            String channel = RedisKeyEnum.PUBSUB_BROADCAST_CHANNEL.getKeyTemplate();
+            Map<String, Object> payload = Map.of(
+                    RoomRedisConstants.FIELD_ROOM_ID, roomId,
+                    RoomRedisConstants.FIELD_MESSAGE, messageJson // 直接使用客户端发来的 ChatMsg JSON
+            );
+
+            log.debug("[GameService] Publishing BROADCAST message to Redis Channel: {}", channel);
+            redisCache.publish(channel, JSON.toJSONString(payload));
         }
 
-//        String broadcastMessage = JSON.toJSONString(dto);
-//        log.debug("[GameService] Publishing BroadcastToRoomEvent for real-time delivery.");
-//        eventPublisher.publishEvent(new BroadcastToRoomEvent(dto.getRoomId(), broadcastMessage));
-
-        // (可选的业务逻辑，例如敏感词过滤，可以放在这里)
-
-        // 步骤 2: 【后台任务】将消息推入持久化队列，等待后台 Worker 处理
-        log.debug("[GameService] Submitting message to persistence queue.");
-        messageQueueService.submitMessageForPersistence(dto);
+        // 步骤 2: 【异步持久化】（可选）保存聊天记录到数据库
+        ChatMessageDTO messageDTO = ChatMessageDTO.builder()
+                .roomId(roomId)
+                .senderUserId(senderUserId)
+                .receiverUserId(receiverUserId)
+                .content(messageJson) // 存储原始消息 JSON
+                .sentAt(new Date())
+                .build();
+        messageQueueService.submitMessageForPersistence(messageDTO);
     }
 }

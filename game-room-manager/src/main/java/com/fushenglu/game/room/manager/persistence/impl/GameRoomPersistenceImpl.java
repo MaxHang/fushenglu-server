@@ -2,7 +2,7 @@ package com.fushenglu.game.room.manager.persistence.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fushenglu.game.room.manager.entity.GameRooms;
-import com.fushenglu.game.room.manager.persistence.GameRoomPersitence;
+import com.fushenglu.game.room.manager.persistence.GameRoomPersistence;
 import com.fushenglu.game.room.manager.mapper.GameRoomsMapper;
 import org.springframework.stereotype.Repository;
 
@@ -12,8 +12,8 @@ import org.springframework.stereotype.Repository;
 * @createDate 2025-09-29 19:44:54
 */
 @Repository
-public class GameRoomPersitenceImpl extends ServiceImpl<GameRoomsMapper, GameRooms>
-    implements GameRoomPersitence {
+public class GameRoomPersistenceImpl extends ServiceImpl<GameRoomsMapper, GameRooms>
+    implements GameRoomPersistence {
 
 }
 

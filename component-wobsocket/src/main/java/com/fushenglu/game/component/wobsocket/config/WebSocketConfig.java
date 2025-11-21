@@ -2,9 +2,6 @@ package com.fushenglu.game.component.wobsocket.config;
 
 import com.fushenglu.game.component.redis.cache.RedisCache;
 import com.fushenglu.game.component.wobsocket.endpoint.ChatRoomEndpoint;
-import com.fushenglu.game.component.wobsocket.manager.WebSocketSessionManager;
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
@@ -49,7 +46,6 @@ public class WebSocketConfig extends jakarta.websocket.server.ServerEndpointConf
      * 通过构造函数注入我们需要的 Spring Bean。
      * Spring 会自动将容器中的实例传递进来。
      */
-    private static WebSocketSessionManager sessionManager;
     private static ApplicationEventPublisher eventPublisher;
     private static RedisCache redisCache;
 
@@ -59,16 +55,14 @@ public class WebSocketConfig extends jakarta.websocket.server.ServerEndpointConf
      * 并自动调用它，将容器中的 sessionManager 和 eventPublisher 实例传入。
      * 然后我们用这些实例来给静态字段赋值。
      *
-     * @param sessionManager Spring 容器注入的 WebSocketSessionManager
      * @param eventPublisher Spring 容器注入的 ApplicationEventPublisher
+     * @param redisCache Spring 容器注入的 RedisCache
      */
     @Autowired
     public void setDependencies(
-            WebSocketSessionManager sessionManager,
             ApplicationEventPublisher eventPublisher,
             RedisCache redisCache
     ) {
-        WebSocketConfig.sessionManager = sessionManager;
         WebSocketConfig.eventPublisher = eventPublisher;
         WebSocketConfig.redisCache = redisCache;
     }
@@ -96,9 +90,8 @@ public class WebSocketConfig extends jakarta.websocket.server.ServerEndpointConf
             // 因此，我们让 ChatRoomEndpoint 自己负责注入。
             // ((ChatRoomEndpoint) endpoint).setDependencies(sessionManager, eventPublisher);
             // 上面的方法是一种选择，但更通用的方法是在Endpoint中提供静态setter
-            ChatRoomEndpoint.setSessionManager(this.sessionManager);
-            ChatRoomEndpoint.setEventPublisher(this.eventPublisher);
-            ChatRoomEndpoint.setRedisCache(this.redisCache);
+            ChatRoomEndpoint.setEventPublisher(eventPublisher);
+            ChatRoomEndpoint.setRedisCache(redisCache);
         }
 
         // 步骤 4: 返回处理过的实例

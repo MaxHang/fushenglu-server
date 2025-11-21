@@ -19,6 +19,11 @@
 
         <dependency>
             <groupId>com.fushenglu.game</groupId>
+            <artifactId>user-character-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fushenglu.game</groupId>
             <artifactId>game-room-manager</artifactId>
         </dependency>
 

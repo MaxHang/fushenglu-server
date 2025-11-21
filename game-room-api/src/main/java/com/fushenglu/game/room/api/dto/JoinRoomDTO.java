@@ -16,6 +16,4 @@ public class JoinRoomDTO {
     private Long characterId;
 
     private Long roomId;
-
-    private String password; // 新增密码字段
 }

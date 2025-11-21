@@ -9,13 +9,11 @@
             <result property="roomId" column="room_id" />
             <result property="senderUserId" column="sender_user_id" />
             <result property="receiverUserId" column="receiver_user_id" />
-            <result property="messageType" column="message_type" />
             <result property="content" column="content" />
             <result property="sentAt" column="sent_at" />
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,room_id,sender_user_id,receiver_user_id,message_type,content,
-        sent_at
+        id,room_id,sender_user_id,receiver_user_id,content,sent_at
     </sql>
 </mapper>

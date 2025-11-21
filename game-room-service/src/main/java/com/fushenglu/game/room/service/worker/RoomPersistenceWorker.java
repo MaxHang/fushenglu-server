@@ -4,11 +4,10 @@ import com.alibaba.fastjson2.JSON;
 import com.fushenglu.game.component.redis.cache.RedisCache;
 import com.fushenglu.game.room.api.vo.RoomInfoVO;
 import com.fushenglu.game.room.manager.entity.GameRooms;
-import com.fushenglu.game.room.manager.persistence.GameRoomPersitence;
+import com.fushenglu.game.room.manager.persistence.GameRoomPersistence;
 import com.fushenglu.game.system.common.core.enums.RedisKeyEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
@@ -24,9 +23,9 @@ import java.util.Optional;
 public class RoomPersistenceWorker {
 
     private final RedisCache redisCache;
-    private final GameRoomPersitence gameRoomPersitence;
+    private final GameRoomPersistence gameRoomPersistence;
 
-    @Scheduled(fixedDelayString = "${game.room.persistence.delay:1000}", initialDelay = 5000)
+//    @Scheduled(fixedDelayString = "${game.room.persistence.delay:1000}", initialDelay = 5000)
     public void processRoomQueue() {
         // 使用 LPOP 逐个处理，因为创建房间的频率通常远低于聊天消息
         String roomKey = RedisKeyEnum.GAME_ROOM_PERSISTENCE_QUEUE.format();
@@ -36,15 +35,15 @@ public class RoomPersistenceWorker {
             String jsonRoom = jsonRoomOpt.get();
             try {
                 RoomInfoVO roomDTO = JSON.parseObject(jsonRoom, RoomInfoVO.class);
-                log.info("[RoomWorker] Persisting room from queue. RoomId: {}", roomDTO.getRoomId());
+                log.info("[RoomWorker] Persisting room from queue. RoomId: {}", roomDTO.getId());
 
                 // 检查数据库中是否已存在（例如，防止因 worker 重启导致的重复消费）
-                if (gameRoomPersitence.getById(roomDTO.getRoomId()) == null) {
+                if (gameRoomPersistence.getById(roomDTO.getId()) == null) {
                     GameRooms gameRoom = convertDtoToEntity(roomDTO);
-                    gameRoomPersitence.save(gameRoom);
-                    log.info("[RoomWorker] Room {} persisted successfully.", roomDTO.getRoomId());
+                    gameRoomPersistence.save(gameRoom);
+                    log.info("[RoomWorker] Room {} persisted successfully.", roomDTO.getId());
                 } else {
-                    log.warn("[RoomWorker] Room {} already exists in database. Skipping persistence.", roomDTO.getRoomId());
+                    log.warn("[RoomWorker] Room {} already exists in database. Skipping persistence.", roomDTO.getId());
                 }
             } catch (Exception e) {
                 log.error("[RoomWorker] Failed to process room from queue. Data: {}", jsonRoom, e);
@@ -56,11 +55,11 @@ public class RoomPersistenceWorker {
 
     private GameRooms convertDtoToEntity(RoomInfoVO dto) {
         GameRooms entity = new GameRooms();
-        entity.setId(Long.valueOf(dto.getRoomId()));
+        entity.setId(dto.getId());
         entity.setRoomCode(dto.getRoomCode());
-        entity.setRoomName(dto.getRoomName());
+        entity.setRoomName(dto.getName());
         entity.setCreatorId(dto.getCreatorId());
-        entity.setScriptId(1L); // 示例，应从DTO获取
+        entity.setModId(1L); // 示例，应从DTO获取
         entity.setStatus(0); // WAITING
         entity.setCreatedAt(new Date());
         entity.setUpdatedAt(new Date());

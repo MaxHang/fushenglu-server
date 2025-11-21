@@ -10,7 +10,9 @@ import lombok.Data;
 @Builder
 public class CreateRoomDTO {
 
-    private String roomName;
+    private String name;
 
     private Long creatorId;
+
+    private Long modId;
 }

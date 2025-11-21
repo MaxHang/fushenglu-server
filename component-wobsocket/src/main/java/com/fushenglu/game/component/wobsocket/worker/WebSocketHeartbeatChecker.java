@@ -1,6 +1,7 @@
 package com.fushenglu.game.component.wobsocket.worker;
 
 import com.fushenglu.game.component.wobsocket.manager.WebSocketSessionManager;
+import com.fushenglu.game.system.common.core.constant.WsConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -46,12 +47,12 @@ public class WebSocketHeartbeatChecker {
             }
 
             // 获取最后活跃时间
-            Object lastActiveTimeObj = session.getUserProperties().get("lastActiveTime");
+            Object lastActiveTimeObj = session.getUserProperties().get(WsConstants.ATTR_LAST_ACTIVE_TIME);
             long lastActiveTime = (lastActiveTimeObj != null) ? (long) lastActiveTimeObj : 0L;
 
             // 检查是否超时
             if (now - lastActiveTime > HEARTBEAT_TIMEOUT_MS) {
-                String userId = String.valueOf(session.getUserProperties().get("userId"));
+                String userId = String.valueOf(session.getUserProperties().get(WsConstants.ATTR_USER_ID));
                 log.warn("[Heartbeat] Zombie connection detected for SessionId: {}, UserId: {}. Closing connection due to inactivity.", sessionId, userId);
 
                 try {

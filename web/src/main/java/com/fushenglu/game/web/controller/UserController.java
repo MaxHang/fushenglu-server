@@ -108,6 +108,7 @@ public class UserController {
     @Operation(summary = "更新用户VIP等级", description = "更新用户的VIP等级信息")
     @SaCheckRole(Constants.ROLE_ADMIN)
     @PatchMapping("/me/vip")
+    @Loggable(description = "更新用户VIP等级", operatorType = OperatorType.UPDATE)
     public R<Void> updateVipLevel(@Valid @RequestBody UserVipUpdateRequest request) {
         userService.updateVipLevel(userConverter.toApiDto(request));
         return R.ok("VIP等级更新成功");

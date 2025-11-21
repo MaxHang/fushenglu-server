@@ -2,6 +2,9 @@ package com.fushenglu.game.component.wobsocket.listener;
 
 import com.alibaba.fastjson2.JSON;
 import com.fushenglu.game.component.redis.cache.RedisCache;
+import com.fushenglu.game.system.common.core.constant.Constants;
+import com.fushenglu.game.system.common.core.dto.ChatMsg;
+import com.fushenglu.game.system.common.core.enums.ChatMessageType;
 import com.fushenglu.game.system.common.core.enums.RedisKeyEnum;
 import com.fushenglu.game.system.common.core.event.BroadcastToRoomEvent;
 import com.fushenglu.game.system.common.core.event.UserLeftRoomEvent;
@@ -12,8 +15,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-
-import java.util.Map;
 
 /**
  * @author MaxHang
@@ -49,11 +50,19 @@ public class GameEventListener {
         log.debug("[WebSocketService] Broadcasting player count update for room {}: {}", roomId, playerCount);
 
         // 构建一个标准的消息格式
-        String message = JSON.toJSONString(Map.of(
-                "type", "system",
-                "action", "player_count_update",
-                "data", Map.of("count", playerCount)
-        ));
+        ChatMsg chatMsg = ChatMsg.builder()
+                .type(ChatMessageType.CHAT.getCode())
+                .from(Constants.DEFAULT_SYSTEM_NAME)
+                .to(null)
+                .content("Player count updated: " + playerCount)
+                .isPrivate(false)
+                .objType(null)
+                .objId(null)
+                .objCount(null)
+                .objOps(null)
+                .build();
+        String message = JSON.toJSONString(chatMsg);
+        log.debug("[WebSocketService] Broadcasting player count update for room {}: {}", roomId, message);
 
         // 发布广播事件
         eventPublisher.publishEvent(new BroadcastToRoomEvent(roomId, message));

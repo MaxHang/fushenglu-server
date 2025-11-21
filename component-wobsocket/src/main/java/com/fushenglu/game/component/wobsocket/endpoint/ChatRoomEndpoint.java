@@ -4,23 +4,23 @@ import com.alibaba.fastjson2.JSON;
 import com.fushenglu.game.component.redis.cache.RedisCache;
 import com.fushenglu.game.component.wobsocket.config.WebSocketConfig;
 import com.fushenglu.game.component.wobsocket.manager.WebSocketSessionManager;
-import com.fushenglu.game.system.common.core.dto.ChatMessageDTO;
+import com.fushenglu.game.system.common.core.constant.Constants;
+import com.fushenglu.game.system.common.core.constant.WsConstants;
 import com.fushenglu.game.system.common.core.enums.RedisKeyEnum;
 import com.fushenglu.game.system.common.core.event.ChatMessageReceivedEvent;
-import com.fushenglu.game.system.common.core.event.WebSocketDisconnectedEvent;
 import com.fushenglu.game.system.common.core.event.WebSocketConnectedEvent;
+import com.fushenglu.game.system.common.core.event.WebSocketDisconnectedEvent;
 import jakarta.websocket.*;
 import jakarta.websocket.server.ServerEndpoint;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
-import org.springframework.util.StringUtils;
-
 import java.io.IOException;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 游戏聊天室 WebSocket 端点(终极解耦版)
@@ -64,27 +64,8 @@ import java.util.Map;
 @ServerEndpoint(value = "/ws/chat", configurator = WebSocketConfig.class)
 public class ChatRoomEndpoint {
     // 通过静态注入的方式获取Spring管理的Bean (由WebSocketConfig完成注入)
-    @Deprecated
-    private static WebSocketSessionManager sessionManager;
-
     private static ApplicationEventPublisher eventPublisher;
     private static RedisCache redisCache;
-
-    /**
-     * 【关键】提供一个公共的静态方法，供 WebSocketConfig 调用以注入依赖。
-     * 这个方法会在每次创建新的端点实例时被调用，确保所有实例都能访问到
-     * Spring 管理的单例 Bean。
-     *
-     * @deprecated 由于不推荐在回调中阻塞IO线程, 故不推荐直接调用WebSocketSessionManager中的方法
-     * @param manager ApplicationContext 中的 WebSocketSessionManager Bean
-     */
-    @Deprecated
-    public static void setSessionManager(WebSocketSessionManager manager) {
-        // 避免重复赋值
-        if (ChatRoomEndpoint.sessionManager == null) {
-            ChatRoomEndpoint.sessionManager = manager;
-        }
-    }
 
     public static void setRedisCache(RedisCache cache) {
         if(ChatRoomEndpoint.redisCache == null) {
@@ -114,41 +95,36 @@ public class ChatRoomEndpoint {
      */
     @OnOpen
     public void onOpen(Session session) throws IOException {
-        // 步骤 1: 从连接的查询参数中获取 ticket
-        String ticket = getQueryParam(session, "ticket");
-        if (!StringUtils.hasText(ticket)) {
+        String ticket = getQueryParam(session, Constants.QUERY_PARAM_TICKET);
+        if (StringUtils.isBlank(ticket)) {
             log.warn("[WebSocket] Connection attempt without ticket. SessionId: {}. Closing session.", session.getId());
             session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "Ticket is required."));
             return;
         }
-
         log.debug("[WebSocket] onOpen - Received ticket: {}", ticket);
 
-        // 步骤 2: 使用 ticket 从 Redis 中查找关联信息
         String ticketKey = RedisKeyEnum.WS_TICKET.format(ticket);
         Map<String, String> ticketData = redisCache.hGetAll(ticketKey);
 
-        // 步骤 3: 验证 ticket 是否有效
         if (ticketData.isEmpty()) {
             log.warn("[WebSocket] Invalid or expired ticket received: {}. Closing session.", ticket);
             session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "Invalid or expired ticket."));
             return;
         }
 
-        // 步骤 4: 关键！验证成功后，立即从 Redis 中删除 ticket，确保其一次性
         if (!redisCache.delete(ticketKey)) {
             log.error("[WebSocket] CRITICAL: Failed to delete ticket: {}. Potential replay attack. Closing session.", ticket);
             session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, "Ticket cleanup failed."));
             return;
         }
 
-        // 步骤 5: 从 ticket 数据中解析出 userId 和 roomId
-        String userId = ticketData.get("userId");
-        String roomId = ticketData.get("roomId");
+        String userId = ticketData.get(Constants.TICKET_FIELD_USER_ID);
+        String roomId = ticketData.get(Constants.TICKET_FIELD_ROOM_ID);
+        String characterId = ticketData.get(Constants.TICKET_FIELD_CHARACTER_ID);
 
-        log.info("[WebSocket] Connection opened and authenticated successfully. SessionId: {}, UserId: {}, RoomId: {}", session.getId(), userId, roomId);
+        log.info("[WebSocket] Connection opened and authenticated successfully. SessionId: {}, UserId: {}, characterId: {}, RoomId: {}", session.getId(), userId, characterId, roomId);
 
-        eventPublisher.publishEvent(new WebSocketConnectedEvent(session, userId, roomId));
+        eventPublisher.publishEvent(new WebSocketConnectedEvent(session, userId, characterId, roomId));
     }
 
     /**
@@ -160,61 +136,59 @@ public class ChatRoomEndpoint {
      */
     @OnMessage
     public void onMessage(String message, Session session) {
-        // 从 session 属性中安全地获取已认证的用户和房间信息
-        String userId = session.getUserProperties().get("userId").toString();
-        String roomId = session.getUserProperties().get("roomId").toString();
-        // 更新 Session 的最后活跃时间
-        session.getUserProperties().put("lastActiveTime", System.currentTimeMillis());
+        String userId = String.valueOf(session.getUserProperties().get(WsConstants.ATTR_USER_ID));
+        String roomId = String.valueOf(session.getUserProperties().get(WsConstants.ATTR_ROOM_ID));
+        String characterId = String.valueOf(session.getUserProperties().get(WsConstants.ATTR_CHARACTER_ID));
+        session.getUserProperties().put(WsConstants.ATTR_LAST_ACTIVE_TIME, System.currentTimeMillis());
 
-        // 安全检查：如果 session 中没有用户信息，说明该连接未通过 onOpen 的认证，应拒绝处理
         if (userId == null || roomId == null) {
             log.warn("[WebSocket] Received message from an unauthenticated session: {}. Closing.", session.getId());
             try {
                 session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "Session not authenticated."));
-            } catch (IOException e) { /* 忽略关闭时的异常 */ }
+            } catch (IOException e) { /* ignore */ }
             return;
         }
 
         log.debug("[WebSocket] Message received. RoomId: {}, UserId: {}, Message: {}", roomId, userId, message);
 
-        // 关键：处理心跳请求 (ping/pong)
-        if ("ping".equalsIgnoreCase(message)) {
+        if (WsConstants.HEARTBEAT_PING.equalsIgnoreCase(message)) {
             try {
-                session.getBasicRemote().sendText("pong");
+                session.getBasicRemote().sendText(WsConstants.HEARTBEAT_PONG);
                 log.debug("[WebSocket] Responded pong to UserId: {}", userId);
             } catch (IOException e) {
                 log.warn("[WebSocket] Failed to send pong to UserId: {}", userId, e);
             }
-            return; // 心跳消息处理完毕，直接返回，不进入业务流程
+            return;
         }
 
         try {
-            // 【关键】将收到的消息解析为 Map
             Map<String, Object> messagePayload = JSON.parseObject(message, Map.class);
-            String content = (String) messagePayload.get("content");
-            // 【关键】尝试获取 receiverUserId
-            Object receiverIdObj = messagePayload.get("receiverUserId");
-            String receiverUserId = "0"; // 默认为公屏
-            if (receiverIdObj != null) {
-                receiverUserId = String.valueOf(String.valueOf(receiverIdObj));
+            String receiverUserId = (String) messagePayload.get(WsConstants.FIELD_RECEIVER_USER_ID);
+            String content = (String) messagePayload.get(WsConstants.FIELD_CONTENT);
+
+            if (content == null || content.trim().isEmpty()) {
+                log.warn("[WebSocket] Empty content from UserId: {}", userId);
+                return;
             }
 
-            // 将收到的业务消息封装成标准化的 DTO
-            ChatMessageDTO dto = ChatMessageDTO.builder()
-                    .roomId(roomId)
-                    .senderUserId(userId)
-                    .content(content)
-                    .receiverUserId(receiverUserId) // 设置接收者
-                    .messageType(0)
-                    .sentAt(new Date())
-                    .build();
+            // 1. 正向定义“是否为广播消息”（替代否定的 isNotBroadcast），更直观
+            boolean hasValidReceiver = !StringUtils.isBlank(receiverUserId);
+            boolean isBroadcastTarget = Objects.equals(receiverUserId, WsConstants.BROADCAST_USER_ID);
 
-            // 发布事件，将消息的处理权交给业务层
-            log.debug("[WebSocket] Publishing ChatMessageReceivedEvent for RoomId: {}", roomId);
-            eventPublisher.publishEvent(new ChatMessageReceivedEvent(dto));
+            // 2. 私有消息 = 有有效接收人 + 不是广播目标（逻辑不变，但语义更顺）
+            boolean isPrivate = hasValidReceiver && !isBroadcastTarget;
+
+            // 3. 非私有消息 → 统一设为广播ID（逻辑不变，注释说明意图）
+            if (!isPrivate) {
+                // 非私有消息（无接收人/接收人是广播ID），统一路由到广播通道
+                receiverUserId = WsConstants.BROADCAST_USER_ID;
+            }
+
+            log.debug("[WebSocket] Publishing ChatMessageReceivedEvent for RoomId: {}, isPrivate: {}, receiverUserId: {}",
+                    roomId, isPrivate, receiverUserId);
+            eventPublisher.publishEvent(new ChatMessageReceivedEvent(roomId, userId, content, isPrivate, receiverUserId));
         } catch (Exception e) {
             log.warn("[WebSocket] Failed to parse message from UserId: {}. Message: {}", userId, message, e);
-            // 可以选择关闭连接或忽略该消息
         }
 
     }
@@ -227,8 +201,8 @@ public class ChatRoomEndpoint {
      */
     @OnClose
     public void onClose(Session session, CloseReason closeReason) {
-        String userId = String.valueOf(session.getUserProperties().get("userId"));
-        String roomId = String.valueOf(session.getUserProperties().get("roomId"));
+        String userId = String.valueOf(session.getUserProperties().get(WsConstants.ATTR_USER_ID));
+        String roomId = String.valueOf(session.getUserProperties().get(WsConstants.ATTR_ROOM_ID));
         String sessionId = session.getId();
 
         log.info("[WebSocket] Connection closed. SessionId: {}. Reason: {} - {}", sessionId, closeReason.getCloseCode(), closeReason.getReasonPhrase());

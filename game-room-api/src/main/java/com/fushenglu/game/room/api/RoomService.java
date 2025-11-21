@@ -4,9 +4,9 @@ import com.fushenglu.game.room.api.dto.CreateRoomDTO;
 import com.fushenglu.game.room.api.dto.JoinRoomDTO;
 import com.fushenglu.game.room.api.dto.WebSocketTicketDTO;
 import com.fushenglu.game.room.api.vo.RoomInfoVO;
-import com.fushenglu.game.system.common.core.dto.ChatMessageDTO;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author MaxHang
@@ -72,8 +72,11 @@ public interface RoomService {
     RoomInfoVO getRoomDetails(Long roomId);
 
     /**
-     * 异步保存单条聊天记录
-     * @param message 聊天记录实体
+     * 根据房间代码获取房间信息
+     * 用于验证房间代码是否有效（只有准备中的房间才有效）
+     *
+     * @param roomCode 房间代码（6位小写字母）
+     * @return 房间信息DTO的Optional包装，如果房间不存在、已关闭或不在准备中状态则返回Optional.empty()
      */
-    public void saveChatMessageAsync(ChatMessageDTO message);
+    Optional<RoomInfoVO> getRoomByCode(String roomCode);
 }
