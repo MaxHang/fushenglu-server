@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fushenglu.game.usercharacter.manager.mapper.ChancesMapper">
+
+    <resultMap id="BaseResultMap" type="com.fushenglu.game.usercharacter.manager.entity.Chances">
+            <id property="id" column="id" />
+            <result property="qualityId" column="quality_id" />
+            <result property="name" column="name" />
+            <result property="desc" column="desc" />
+            <result property="idSeq" column="id_seq" />
+            <result property="valueSeq" column="value_seq" />
+            <result property="remindGm" column="remind_gm" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,quality_id,name,desc,id_seq,value_seq,
+        remind_gm,created_at,updated_at
+    </sql>
+</mapper>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fushenglu.game.usercharacter.manager.mapper.CharacterSuperPowersMapper">
+
+    <resultMap id="BaseResultMap" type="com.fushenglu.game.usercharacter.manager.entity.CharacterSuperPowers">
+            <id property="id" column="id" />
+            <result property="userCharacterId" column="user_character_id" />
+            <result property="superPowerId" column="super_power_id" />
+            <result property="level" column="level" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_character_id,super_power_id,level,created_at,updated_at
+    </sql>
+</mapper>

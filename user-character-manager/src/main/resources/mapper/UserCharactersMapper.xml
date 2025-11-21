@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fushenglu.game.usercharacter.manager.mapper.UserCharactersMapper">
+
+    <resultMap id="BaseResultMap" type="com.fushenglu.game.usercharacter.manager.entity.UserCharacters">
+            <id property="id" column="id" />
+            <result property="userId" column="user_id" />
+            <result property="avatarId" column="avatar_id" />
+            <result property="raceId" column="race_id" />
+            <result property="realmId" column="realm_id" />
+            <result property="level" column="level" />
+            <result property="bodyId" column="body_id" />
+            <result property="careerId" column="career_id" />
+            <result property="superPowerId" column="super_power_id" />
+            <result property="luckId" column="luck_id" />
+            <result property="featureId" column="feature_id" />
+            <result property="natureId" column="nature_id" />
+            <result property="beliefId" column="belief_id" />
+            <result property="appearanceId" column="appearance_id" />
+            <result property="biographyBirthId" column="biography_birth_id" />
+            <result property="biographyChanceId" column="biography_chance_id" />
+            <result property="biographyExperienceId" column="biography_experience_id" />
+            <result property="characterTitleId" column="character_title_id" />
+            <result property="name" column="name" />
+            <result property="superPowerLevel" column="super_power_level" />
+            <result property="fuSe" column="fu_se" />
+            <result property="faXing" column="fa_xing" />
+            <result property="tongSe" column="tong_se" />
+            <result property="extraDesc" column="extra_desc" />
+            <result property="teacher" column="teacher" />
+            <result property="sect" column="sect" />
+            <result property="isFeatureExtracted" column="is_feature_extracted" />
+            <result property="expr" column="expr" />
+            <result property="unallocatedAp" column="unallocated_ap" />
+            <result property="unallocatedAttribSpecPoints" column="unallocated_attrib_spec_points" />
+            <result property="unallocatedSkillPoints" column="unallocated_skill_points" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,avatar_id,race_id,realm_id,level,
+        body_id,career_id,super_power_id,luck_id,feature_id,
+        nature_id,belief_id,appearance_id,biography_birth_id,biography_chance_id,
+        biography_experience_id,character_title_id,name,super_power_level,fu_se,
+        fa_xing,tong_se,extra_desc,teacher,sect,
+        is_feature_extracted,expr,unallocated_ap,unallocated_attrib_spec_points,unallocated_skill_points,
+        created_at,updated_at
+    </sql>
+</mapper>

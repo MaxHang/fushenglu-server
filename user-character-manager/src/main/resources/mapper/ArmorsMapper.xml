@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fushenglu.game.usercharacter.manager.mapper.ArmorsMapper">
+
+    <resultMap id="BaseResultMap" type="com.fushenglu.game.usercharacter.manager.entity.Armors">
+            <id property="id" column="id" />
+            <result property="name" column="name" />
+            <result property="qualityId" column="quality_id" />
+            <result property="l2TypeId" column="l2_type_id" />
+            <result property="armorTypeId" column="armor_type_id" />
+            <result property="currencyId" column="currency_id" />
+            <result property="condition" column="condition" />
+            <result property="desc1" column="desc1" />
+            <result property="desc2" column="desc2" />
+            <result property="idSeq" column="id_seq" />
+            <result property="valueSeq" column="value_seq" />
+            <result property="buyPrice" column="buy_price" />
+            <result property="sellPrice" column="sell_price" />
+            <result property="useTime" column="use_time" />
+            <result property="iconUri" column="icon_uri" />
+            <result property="isStackable" column="is_stackable" />
+            <result property="stackLimit" column="stack_limit" />
+            <result property="isBind" column="is_bind" />
+            <result property="isDealable" column="is_dealable" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,quality_id,l2_type_id,armor_type_id,currency_id,
+        condition,desc1,desc2,id_seq,value_seq,
+        buy_price,sell_price,use_time,icon_uri,is_stackable,
+        stack_limit,is_bind,is_dealable,created_at,updated_at
+    </sql>
+</mapper>

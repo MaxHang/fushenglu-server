@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fushenglu.game.usercharacter.manager.mapper.SkillsMapper">
+
+    <resultMap id="BaseResultMap" type="com.fushenglu.game.usercharacter.manager.entity.Skills">
+            <id property="id" column="id" />
+            <result property="qualityId" column="quality_id" />
+            <result property="typeId" column="type_id" />
+            <result property="freqLimitId" column="freq_limit_id" />
+            <result property="name" column="name" />
+            <result property="desc1" column="desc1" />
+            <result property="desc2" column="desc2" />
+            <result property="spConsume" column="sp_consume" />
+            <result property="useTime" column="use_time" />
+            <result property="costAttribIdSeq" column="cost_attrib_id_seq" />
+            <result property="costAttribValueSeq" column="cost_attrib_value_seq" />
+            <result property="impactAttribIdSeq" column="impact_attrib_id_seq" />
+            <result property="impactAttribValueSeq" column="impact_attrib_value_seq" />
+            <result property="propId" column="prop_id" />
+            <result property="propCount" column="prop_count" />
+            <result property="iconUri" column="icon_uri" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,quality_id,type_id,freq_limit_id,name,desc1,
+        desc2,sp_consume,use_time,cost_attrib_id_seq,cost_attrib_value_seq,
+        impact_attrib_id_seq,impact_attrib_value_seq,prop_id,prop_count,icon_uri,
+        created_at,updated_at
+    </sql>
+</mapper>
