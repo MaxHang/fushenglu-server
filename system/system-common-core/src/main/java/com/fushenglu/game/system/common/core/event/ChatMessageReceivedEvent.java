@@ -1,6 +1,5 @@
 package com.fushenglu.game.system.common.core.event;
 
-import com.fushenglu.game.system.common.core.dto.ChatMessageDTO;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -17,5 +16,28 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public class ChatMessageReceivedEvent {
-    private final ChatMessageDTO chatMessageDTO;
+    /**
+     * 房间ID
+     */
+    private final String roomId;
+
+    /**
+     * 发送者用户ID
+     */
+    private final String senderUserId;
+
+    /**
+     * 原始消息字符串（ChatMsg JSON）
+     */
+    private final String messageJson;
+
+    /**
+     * 是否是私聊消息
+     */
+    private final boolean isPrivate;
+
+    /**
+     * 接收者Id
+     */
+    private final String receiverUserId;
 }

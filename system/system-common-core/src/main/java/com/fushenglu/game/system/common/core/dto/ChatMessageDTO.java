@@ -27,10 +27,8 @@ public class ChatMessageDTO implements Serializable {
     private String roomId;
     /** 发送者用户ID */
     private String senderUserId;
-    /** 接收者用户ID (0 或 null 表示公屏消息) */
+    /** 接收者用户ID (0) */
     private String receiverUserId;
-    /** 消息类型 (例如: 0-文本, 1-图片, 2-系统指令) */
-    private Integer messageType;
     /** 消息内容 (通常是JSON字符串，以便承载复杂结构) */
     private String content;
     /** 消息发送时间 */

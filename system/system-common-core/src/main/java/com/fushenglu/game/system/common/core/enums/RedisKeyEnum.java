@@ -24,7 +24,11 @@ public enum RedisKeyEnum {
 
     // ======================== Game & Room ========================
     GAME_ROOM_INFO("game:room:info:%s", "房间核心信息 Hash"),
-    GAME_ROOM_PLAYERS("game:room:%s:players", "房间内在线玩家的 userId Set"),
+    GAME_ROOM_PLAYERS("game:room:%s:players", "房间内所有玩家的 userId Set（包括离线玩家）"),
+    GAME_ROOM_ONLINE_PLAYERS("game:room:%s:online_players", "房间内当前在线玩家的 userId Set", 24, TimeUnit.HOURS),
+    GAME_ROOM_CHARACTERS("game:room:%s:characters", "房间内玩家的角色名称映射 Hash (userId -> characterName)"),
+    GAME_ROOM_CHARACTER_IDS("game:room:%s:character_ids", "房间内玩家的角色ID映射 Hash (userId -> characterId)"),
+    GAME_ROOM_DISCONNECT_TIME("game:room:%s:disconnect:%s", "玩家断线时间戳 (roomId, userId)", 10, TimeUnit.MINUTES),
     GAME_ROOM_PERSISTENCE_QUEUE("game:room:persistence_queue", "房间信息持久化队列 (List)"),
 
     // ======================== Chat & Message ========================

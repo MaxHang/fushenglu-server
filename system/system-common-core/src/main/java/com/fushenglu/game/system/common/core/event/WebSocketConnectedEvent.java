@@ -26,5 +26,7 @@ public class WebSocketConnectedEvent implements Serializable {
 
     private final String userId;
 
+    private final String characterId;
+
     private final String roomId;
 }
